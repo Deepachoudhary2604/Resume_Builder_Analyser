@@ -55,13 +55,48 @@ const ResumeBuilder = () => {
     fetchResume();
   }, [resumeId, token]);
 
+  const buildResumePayload = () => {
+    const personalInfo = resumeData?.personal_info || {};
+
+    return {
+      title: resumeData?.title || "My Resume",
+      template: resumeData?.template || "classic",
+      accent_color: resumeData?.accent_color || "#22c55e",
+      public: Boolean(resumeData?.public),
+      professional_summary: resumeData?.professional_summary || "",
+      skills: Array.isArray(resumeData?.skills) ? resumeData.skills : [],
+      personal_info: {
+        ...personalInfo,
+        image: typeof personalInfo.image === "string" ? personalInfo.image : "",
+      },
+      experience: Array.isArray(resumeData?.experience) ? resumeData.experience : [],
+      project: Array.isArray(resumeData?.project) ? resumeData.project : [],
+      education: Array.isArray(resumeData?.education) ? resumeData.education : [],
+    };
+  };
+
   const saveResume = async () => {
+    if (!resumeId) {
+      alert("Missing resume ID. Please open the resume from your dashboard and try again.");
+      return;
+    }
+
+    if (!token) {
+      alert("You are not signed in. Please log in again and retry saving.");
+      return;
+    }
+
     setSaving(true);
     try {
-      await axios.put(`${API_BASE_URL}/api/resumes/${resumeId}`, resumeData, { headers: { Authorization: `Bearer ${token}` } });
-      setTimeout(() => setSaving(false), 800);
+      const payload = buildResumePayload();
+      await axios.put(`${API_BASE_URL}/api/resumes/${resumeId}`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      alert("Resume saved successfully.");
     } catch (error) {
-      console.log(error);
+      console.error("Save resume error:", error);
+      const apiMessage = error?.response?.data?.message || error?.response?.data?.errors?.[0]?.msg || "Failed to save resume.";
+      alert(apiMessage);
     } finally {
       setSaving(false);
     }
@@ -122,7 +157,7 @@ const ResumeBuilder = () => {
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <SectionIcon className="w-5 h-5 flex-shrink-0" />
+                <SectionIcon className="w-5 h-5 shrink-0" />
                 <span className="hidden lg:block text-sm">{section.name}</span>
               </button>
             )

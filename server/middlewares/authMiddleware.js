@@ -19,7 +19,9 @@ export const protect = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // ✅ FIX: decoded.userId (not decoded.id)
+    // Provide both forms for compatibility with different controllers
+    // - `req.userId` (direct) and `req.user.userId` (object)
+    req.userId = decoded.userId;
     req.user = { userId: decoded.userId };
 
     next();

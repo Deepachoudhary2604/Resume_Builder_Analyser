@@ -24,7 +24,12 @@ const Register = () => {
             await register(name, email, password)
             navigate('/app')
         } catch (err) {
-            setError(err.response?.data?.message || 'Registration failed')
+            const apiErrors = err.response?.data?.errors
+            if (Array.isArray(apiErrors) && apiErrors.length > 0) {
+                setError(apiErrors[0]?.msg || 'Registration failed')
+            } else {
+                setError(err.response?.data?.message || 'Registration failed')
+            }
         } finally {
             setLoading(false)
         }
@@ -132,6 +137,7 @@ const Register = () => {
                                 onChange={(e) => setPassword(e.target.value)} 
                                 placeholder="••••••••"
                                 className="pl-11"
+                                minLength={8}
                                 required
                             />
                             <Lock className="absolute left-4 top-9 w-5 h-5 text-slate-400" />
@@ -142,6 +148,10 @@ const Register = () => {
                             >
                                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                             </button>
+
+                        <p className="text-xs text-slate-500 dark:text-slate-400 -mt-2">
+                            Password must be at least 8 characters long.
+                        </p>
                         </div>
 
                         <Button type="submit" variant="secondary" className="w-full mt-2" isLoading={loading}>
@@ -151,7 +161,7 @@ const Register = () => {
 
                     <p className="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
                         Already have an account?{' '}
-                        <Link to="/app?state=login" className="font-semibold text-purple-600 dark:text-purple-400 hover:underline transition-all">
+                        <Link to="/login" className="font-semibold text-purple-600 dark:text-purple-400 hover:underline transition-all">
                             Log in instead
                         </Link>
                     </p>

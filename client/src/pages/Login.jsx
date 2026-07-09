@@ -136,7 +136,7 @@ const Login = () => {
 
                     <p className="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
                         Don't have an account?{' '}
-                        <Link to="/app?state=register" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition-all">
+                        <Link to="/register" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition-all">
                             Sign up for free
                         </Link>
                     </p>

@@ -8,12 +8,14 @@ export const configureSecurity = (app) => {
     crossOriginResourcePolicy: false,
   }));
 
-  // Limit requests from same API
+  // Limit requests from same API (default: 200 requests per hour)
+  const maxRequests = parseInt(process.env.RATE_LIMIT_MAX || '200', 10);
+  const windowMs = parseInt(process.env.RATE_LIMIT_WINDOW_MS || String(60 * 60 * 1000), 10);
   const limiter = rateLimit({
-    max: 1000,
-    windowMs: 60 * 60 * 1000, // 1 hour
-    message: "Too many requests from this IP, please try again in an hour!",
+    max: maxRequests,
+    windowMs,
+    message: 'Too many requests from this IP, please try again later.',
   });
-  app.use("/api", limiter);
+  app.use('/api', limiter);
 
 };

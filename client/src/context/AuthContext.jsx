@@ -19,8 +19,16 @@ export const AuthProvider = ({ children }) => {
         if (decoded.exp * 1000 < Date.now()) {
           logout();
         } else {
-          setUser({ id: decoded.userId, role: decoded.role });
           axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+          axios.get(`${API_BASE_URL}/api/users/data`, {
+            headers: { Authorization: `Bearer ${token}` },
+          })
+            .then((res) => {
+              setUser(res.data.user);
+            })
+            .catch(() => {
+              setUser({ id: decoded.userId, role: decoded.role });
+            });
         }
       } catch (err) {
         logout();
@@ -39,7 +47,13 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password) => {
-    const res = await axios.post(`${API_BASE_URL}/api/users/register`, { name, email, password });
+    const payload = {
+      name: name.trim(),
+      email: email.trim(),
+      password,
+    };
+
+    const res = await axios.post(`${API_BASE_URL}/api/users/register`, payload);
     const { token, user } = res.data;
     localStorage.setItem("token", token);
     setToken(token);

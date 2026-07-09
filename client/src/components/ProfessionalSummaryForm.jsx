@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import axios from 'axios'
 import { API_BASE_URL } from '../configs/config'
 
-const ProfessionalSummaryForm = ({data = "", onChange, setResumeData}) => {
+const ProfessionalSummaryForm = ({ data = "", onChange, fullData }) => {
   const [isEnhancing, setIsEnhancing] = useState(false);
 
   const handleAiEnhance = async () => {
@@ -18,11 +18,21 @@ const ProfessionalSummaryForm = ({data = "", onChange, setResumeData}) => {
       const config = { headers: {} }
       if (token) config.headers.Authorization = `Bearer ${token}`
 
-      const res = await axios.post(`${API_BASE_URL}/api/ai/optimize`, { content: data }, config);
-      onChange(res.data.optimizedContent);
+      const role = fullData?.personal_info?.profession || fullData?.title || "professional";
+      const experience = Array.isArray(fullData?.experience) ? fullData.experience.length : 0;
+      const skills = Array.isArray(fullData?.skills) ? fullData.skills : [];
+
+      const res = await axios.post(`${API_BASE_URL}/api/ai/summary`, {
+        role,
+        experience,
+        skills,
+        currentSummary: data,
+      }, config);
+      onChange(res.data.summary);
     } catch (error) {
       console.error(error);
-      alert("Failed to enhance summary.");
+      const message = error?.response?.data?.message || error?.response?.data?.errors?.[0]?.msg || "Failed to enhance summary.";
+      alert(message);
     } finally {
       setIsEnhancing(false);
     }
@@ -37,6 +47,7 @@ const ProfessionalSummaryForm = ({data = "", onChange, setResumeData}) => {
 
         </div>
         <button 
+          type="button"
           onClick={handleAiEnhance}
           disabled={isEnhancing}
           className='flex items-center gap-2 px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded hover:bg-purple-200 transition-colors disabled:opacity-50'

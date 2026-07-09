@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { 
   FileText, Sparkles, User, Settings, LogOut, 
-  Plus, UploadCloud, MoreVertical, Edit2, Trash2, 
+  Plus, MoreVertical, Edit2, Trash2, 
   BarChart, ExternalLink, Menu, Moon, Sun
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
@@ -24,8 +24,6 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true)
 
   const [showCreateModal, setShowCreateModal] = useState(false)
-  const [showUploadModal, setShowUploadModal] = useState(false)
-  const [resumeFile, setResumeFile] = useState(null)
   const [title, setTitle] = useState('')
 
   const getResumes = async () => {
@@ -49,37 +47,6 @@ const Dashboard = () => {
       const res = await axios.post(`${API_BASE_URL}/api/resumes`, { title }, { headers: { Authorization: `Bearer ${token}` } })
       setShowCreateModal(false)
       navigate(`/app/builder/${res.data.resume._id}`)
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  const handleUploadResume = async (e) => {
-    e.preventDefault()
-    if (!resumeFile) return
-    const formData = new FormData()
-    formData.append('resumePdf', resumeFile)
-    
-    try {
-      // 1. Parse PDF
-      const parseRes = await axios.post(`${API_BASE_URL}/api/ai/parse`, formData, {
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }
-      })
-      
-      const parsedData = parseRes.data.data
-
-      // 2. Create Resume with parsed data
-      const createRes = await axios.post(`${API_BASE_URL}/api/resumes`, {
-        title,
-        personal_info: parsedData.personal_info,
-        professional_summary: parsedData.professional_summary,
-        skills: parsedData.skills,
-        experience: parsedData.experience,
-        education: parsedData.education
-      }, { headers: { Authorization: `Bearer ${token}` } })
-
-      setShowUploadModal(false)
-      navigate(`/app/builder/${createRes.data.resume._id}`)
     } catch (error) {
       console.log(error)
     }
@@ -119,7 +86,7 @@ const Dashboard = () => {
 
         <div className="p-6 border-t border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">
+            <div className="w-10 h-10 rounded-full bg-linear-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">
               {user?.name?.charAt(0).toUpperCase()}
             </div>
             <div className="overflow-hidden">
@@ -154,7 +121,7 @@ const Dashboard = () => {
             
             {/* Stats Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="p-6 flex items-center gap-4 bg-gradient-to-br from-indigo-500 to-indigo-600 text-white border-none">
+              <Card className="p-6 flex items-center gap-4 bg-linear-to-br from-indigo-500 to-indigo-600 text-white border-none">
                 <div className="p-3 bg-white/20 rounded-xl"><FileText className="w-6 h-6" /></div>
                 <div>
                   <p className="text-indigo-100 text-sm font-medium">Total Resumes</p>
@@ -189,19 +156,6 @@ const Dashboard = () => {
                   </div>
                   <p className="font-semibold text-slate-700 dark:text-slate-300">Create New</p>
                   <p className="text-sm text-slate-500 mt-1">Start from scratch</p>
-                </Card>
-
-                {/* Upload Card */}
-                <Card 
-                  hoverEffect 
-                  onClick={() => {setTitle(''); setShowUploadModal(true)}}
-                  className="h-64 flex flex-col items-center justify-center cursor-pointer border-dashed border-2 bg-slate-50 hover:bg-purple-50/50 dark:bg-slate-900/20 dark:hover:bg-purple-900/10 border-slate-300 dark:border-slate-700 hover:border-purple-500 dark:hover:border-purple-400 transition-colors group"
-                >
-                  <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <UploadCloud className="w-6 h-6" />
-                  </div>
-                  <p className="font-semibold text-slate-700 dark:text-slate-300">Upload PDF</p>
-                  <p className="text-sm text-slate-500 mt-1">Parse with AI</p>
                 </Card>
 
                 {/* Existing Resumes */}
@@ -248,29 +202,6 @@ const Dashboard = () => {
             autoFocus 
           />
           <Button type="submit" variant="primary" className="w-full">Create Document</Button>
-        </form>
-      </Modal>
-
-      <Modal isOpen={showUploadModal} onClose={() => setShowUploadModal(false)} title="Upload PDF">
-        <form onSubmit={handleUploadResume} className="space-y-6">
-          <Input 
-            label="Resume Title" 
-            placeholder="e.g. Uploaded Resume" 
-            value={title} 
-            onChange={(e) => setTitle(e.target.value)} 
-            required 
-          />
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-slate-700 dark:text-slate-300 ml-1">PDF File</label>
-            <input 
-              type="file" 
-              accept=".pdf" 
-              onChange={(e) => setResumeFile(e.target.files[0])} 
-              className="block w-full text-sm text-slate-500 file:mr-4 file:py-3 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-900/30 dark:file:text-indigo-400"
-              required 
-            />
-          </div>
-          <Button type="submit" variant="primary" className="w-full">Upload & Parse</Button>
         </form>
       </Modal>
 

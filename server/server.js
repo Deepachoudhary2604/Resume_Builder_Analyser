@@ -6,6 +6,7 @@ import userRouter from './routes/userRoutes.js';
 import resumeRouter from './routes/resumeRoutes.js';
 import aiRouter from './routes/aiRoutes.js';
 import { configureSecurity } from './middlewares/security.js';
+import errorHandler from './middlewares/errorHandler.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -13,7 +14,10 @@ const PORT = process.env.PORT || 3000;
 connectDB().then(() => console.log("MongoDB connection initialized")).catch(err => console.error("MongoDB failed to connect:", err));
 
 
-app.use(cors());
+// Configure CORS: use `CORS_ORIGIN` env (comma-separated) in production, default allow all for local dev
+const corsOrigin = process.env.CORS_ORIGIN || '*';
+const corsOptions = corsOrigin === '*' ? {} : { origin: corsOrigin.split(',') };
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Apply security configurations
@@ -27,6 +31,8 @@ app.get('/', (req, res) => {
 app.use('/api/users', userRouter);
 app.use('/api/resumes', resumeRouter);
 app.use('/api/ai', aiRouter);
+// Centralized error handler
+app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
